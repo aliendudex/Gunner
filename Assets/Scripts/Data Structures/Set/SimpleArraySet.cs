@@ -41,7 +41,7 @@ namespace ED262C
         {
             if (Contains(item)) return false;
             // Antes de agregar, verifica que haya espacio y resizea de ser necesario
-            ValidateSize(count+1);
+            ValidateSize(count + 1);
             internalArray[count] = item;
             count++;
             return true;
@@ -115,6 +115,7 @@ namespace ED262C
             // Si era el ultimo, lo borramos
             // Si no era el ultimo, lo borramos para que no quede duplicado
             internalArray[count - 1] = default;
+            count--;
             return true;
         }
 
