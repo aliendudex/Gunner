@@ -123,51 +123,6 @@ public class BossAI : MonoBehaviour
         Animations();
     }
 
-    //private void Chase()
-    //{
-    //    //transform.position = Vector2.MoveTowards(
-    //    //    transform.position,
-    //    //    player.transform.position,
-    //    //    moveSpeed * Time.deltaTime
-    //    //);
-    //    //
-    //    //float newL = Vector2.MoveTowards(
-    //    //    transform.position,
-    //    //    player.transform.position,
-    //    //    moveSpeed * Time.deltaTime
-    //    //).x;
-
-    //    if (Time.time >= nextPathTime)
-    //    {
-    //        CalculatePath();
-    //        nextPathTime = Time.time + repathInterval;
-    //    }
-
-    //    FollowPath();
-
-    //    if (transform.position.x < player.transform.position.x) renderer.flipX = false;
-    //    else renderer.flipX = true;
-    //    Activator(false, true, false, false, false);
-
-    //    if (attackCooldown > nextAttackTime)
-    //    {
-    //        nextAttackTime += Time.deltaTime * attackCooldown;
-    //        return;
-    //    }
-    //    else
-    //    {
-    //        float angle = Mathf.Atan2(player.transform.position.y, player.transform.position.x) * Mathf.Rad2Deg - 90f;
-    //        Quaternion rotation = Quaternion.AngleAxis(angle, Vector3.forward);
-    //        Quaternion final = Quaternion.Slerp(transform.rotation, rotation, 100 * Time.deltaTime);
-    //        Vector2 Direction = (player.transform.position - transform.position).normalized;
-
-    //        GameObject bullet = Instantiate(attack, transform.position, Quaternion.identity);
-
-    //        bullet.GetComponent<HittingPlayer>().SetDirection(Direction);
-
-    //        nextAttackTime = 0;
-    //    }
-    //}
     private void Chase()
     {
         if (Time.time >= nextPathTime)
@@ -189,14 +144,9 @@ public class BossAI : MonoBehaviour
         Activator(false, true, false, false, false);
     }
 
-    //public void Attack()
-    //{
-    //    Instantiate(madness, transform.position, transform.rotation);
-    //}
-
     public void Attack()
     {
-        if (playerHealth == null) return;
+        if (isDead || playerHealth == null) return;
 
         if (Time.time < nextAttackTime) return;
 
@@ -269,24 +219,34 @@ public class BossAI : MonoBehaviour
         if (Vector2.Distance(transform.position, targetPosition) < 0.05f)
             pathIndex++;
     }
-    //public void Ender(float damage)
-    //{
-    //    health -= damage;
-    //    if (health > 0)
-    //    {
-    //        hurted = true;
-    //        Activator(false, false, false, false, true);
-    //    }
-    //    else hurted = false;
 
-    //    Animations();
-    //}
+
+    public void BeginDeath()
+    {
+        if (isDead) return;
+
+        isDead = true;
+        actionBool = false;
+        hurted = false;
+
+        Activator(false, false, false, true, false);
+        Animations();
+    }
+
+
 
     public void Death()
     {
         isDead = true;
         playerController.Victory();
+
+        BeginDeath();
+
+        if (playerController != null)
+            playerController.Victory();
+        Destroy(gameObject);
     }
+
     public void Moving()
     {
         actionBool = true;
@@ -301,4 +261,5 @@ public class BossAI : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Finish")) Destroy(this.gameObject);
     }
+
 }

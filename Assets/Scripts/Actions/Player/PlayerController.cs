@@ -52,9 +52,12 @@ public class PlayerController : MonoBehaviour
         if (perish)
         {
             defeatPanel.SetActive(true);
+            Time.timeScale = 0f;
             return;
         }
-        if (!attack) stateMachine.UpdateMachine();
+
+        if (!attack) 
+            stateMachine.UpdateMachine();
     }
 
     public void LessHealth()
@@ -105,21 +108,8 @@ public class PlayerController : MonoBehaviour
     public void Victory()
     {
         victoryPanel.SetActive(true);
-    }
-    //public void Attack()
-    //{
-    //    Vector3 mousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-
-    //    Vector2 direction = (mousePosition - spawnAttack.transform.position).normalized;
-
-    //    GameObject bullet = Instantiate(
-    //        attacked,
-    //        spawnAttack.transform.position,
-    //        Quaternion.identity
-    //    );
-
-    //    bullet.GetComponent<Bullet>().SetDirection(direction);
-    //}
+        Time.timeScale = 0f;
+    }   
 
     public void LeftOrRight(bool flipdecide) 
     {

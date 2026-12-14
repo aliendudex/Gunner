@@ -31,7 +31,8 @@ public class EnemyAI : MonoBehaviour
 
     [SerializeField] private RoomNavigation navigation;
 
-    private DijkstraSolver<Vector2Int> pathfinder;
+    //private DijkstraSolver<Vector2Int> pathfinder;
+    private AStarSolver<Vector2Int> pathfinder;
 
     private ISimpleList<GraphNode<Vector2Int>> currentPath;
     private int pathIndex;
@@ -41,7 +42,15 @@ public class EnemyAI : MonoBehaviour
     private void Awake()
     {
         priorityQueue = new SimpleArrayPriorityQueue<EnemyContext>();
-        pathfinder = new DijkstraSolver<Vector2Int>();        
+        //pathfinder = new DijkstraSolver<Vector2Int>();
+        //Distancia Manhattan
+        pathfinder = new AStarSolver<Vector2Int>((current, destination) =>
+        {
+            Vector2Int a = current.Value;
+            Vector2Int b = destination.Value;
+            return 
+            Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y);
+        });
     }
 
     private void Start()
