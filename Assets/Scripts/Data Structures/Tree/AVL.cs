@@ -18,7 +18,7 @@ namespace ED262C
         {
             return RebalanceNode(base.RemoveRecursive(current, value));
         }
-        TreeNode<T> RebalanceNode(TreeNode<T> node)
+        protected virtual TreeNode<T> RebalanceNode(TreeNode<T> node)
         {
             if (node == null)
             {

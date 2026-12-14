@@ -63,7 +63,7 @@ namespace ED262C
             return result;
         }
 
-        public ISimpleList<GraphNode<T>> GetShortestPath(GraphNode<T> origin, GraphNode<T> destination, IGraph<GraphNode<T>> graph)
+        public virtual ISimpleList<GraphNode<T>> GetShortestPath(GraphNode<T> origin, GraphNode<T> destination, IGraph<GraphNode<T>> graph)
         {
 
             // Creamos la "tabla" con toda la info
@@ -130,7 +130,7 @@ namespace ED262C
             return GeneratePath(destination, table);
         }
 
-        ISimpleList<GraphNode<T>> GeneratePath(GraphNode<T> destination, ISimpleDictionary<GraphNode<T>, Edge<GraphNode<T>>> table)
+        protected virtual ISimpleList<GraphNode<T>> GeneratePath(GraphNode<T> destination, ISimpleDictionary<GraphNode<T>, Edge<GraphNode<T>>> table)
         {
             // Creamos la lista de atras para adelante
             ISimpleStack<GraphNode<T>> reversePath = new SimpleLinkedStack<GraphNode<T>>();

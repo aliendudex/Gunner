@@ -1,148 +1,239 @@
 using UnityEngine;
 using TMPro;
 using ED262C;
-using Unity.VisualScripting;
+using System.Collections.Concurrent;
 using UnityEngine.UI;
-using System;
+using System.Linq;
 
 public class InventoryShopTest : MonoBehaviour
 {
-    private SimpleArrayDictionary<int, string> inventory;
-    private SimpleArrayDictionary<int, string> shop;
-    [SerializeField] private TMP_Text shopText;
-    [SerializeField] private TMP_Text inventoryText;
+    [SerializeField] private ItemData[] shopItems;
+    [SerializeField] private GameObject shopItemPrefab;
+    [SerializeField] private Transform shopContent;
+    [SerializeField] private GameObject inventoryItemPrefab;
+    [SerializeField] private Transform inventoryContent;
+    [SerializeField] private ItemEffectManager effectManager;
 
-    [SerializeField] private GameObject buttonBuy;
-    [SerializeField] private GameObject buttonUse;
+    private AVL<int> shopTree = new AVL<int>();
+    private bool colocator = true;
 
-    [SerializeField] private Transform canvasTransform1;
-    [SerializeField] private Transform canvasTransform2;
+    private SimpleArrayDictionary<int, ItemData> inventory;
+    private SimpleArrayDictionary<int, ItemData> shop;
 
-    [SerializeField] private float adder1;
-    [SerializeField] private float adder2;
-
-    public static event Action Test;
     private void Start()
     {
-        inventory = new SimpleArrayDictionary<int, string>();
-        shop = new SimpleArrayDictionary<int, string>();
+        inventory = new SimpleArrayDictionary<int, ItemData>();
+        shop = new SimpleArrayDictionary<int, ItemData>();
 
-        adder1 = 0;
-        adder2 = 0;
+        foreach (ItemData item in shopItems)
+        {
+            //shopTree.Insert(item.id);
+            shop.Add(item.id, item);
+        }
 
-        // Items de la Shop
-        shop.Add(101, "Potion");
-        shop.Add(102, "Sword");
-        shop.Add(103, "Shield");
+        //CheckRoll();
+        RefreshShop();
+        RefreshInventory();
+    }
 
-        // Items que tiene el jugador
-        inventory.Add(101, "Potion");
-        inventory.Add(103, "Shield");
 
-        Debug.Log("=== SHOP ===");
-        shopText.text = "=== SHOP ===\n";
+    //Version Shop
+
+    //private void CheckRoll() 
+    //{
+    //    int[] shopIDs = shop.Keys();
+    //    int mantis = 0;
+    //    ItemData[] itemCheck = new ItemData[shop.Count];
+    //    ItemData[] itemGive = new ItemData[shop.Count];
+    //    SimpleArrayDictionary<int, ItemData> itemTry = new SimpleArrayDictionary<int, ItemData>();
+    //    foreach (ItemData item in shop.Values())
+    //    {
+    //        itemCheck[mantis] = item;
+    //        mantis++;
+    //    }
+    //    shop.Clear();
+    //    QuickSortInventory(shopIDs, 0, shopIDs.Length - 1);
+    //    foreach (int id in shopIDs)
+    //    {
+    //        ItemData item = itemCheck[id];
+    //        itemGive[id] = item;
+    //    }
+    //    foreach (ItemData item in itemGive) 
+    //    {
+    //        shop.Add(item.id, item);
+    //    }
+    //}
+
+    private int[] PreSelect()
+    {
+        //SimpleArrayList<int> shopAnalize = new SimpleArrayList<int>();
+
+        //shopAnalize.AddRange(array);
+
+        ISimpleList<int> shopOrder = shopTree.PreOrderList();
+
+        QuickSortShop(shopOrder.ToArray(), 0, shopOrder.ToArray().Length);
+
+        return shopOrder.ToArray();
+    }
+
+    private int[] PostSelect()
+    {
+        //SimpleArrayList<int> shopAnalize = new SimpleArrayList<int>();
+
+        //shopAnalize.AddRange(array);
+
+        ISimpleList<int> shopOrder = shopTree.PostOrderList();
+
+        int[] array = shopOrder.ToArray();
+
+        return shopOrder.ToArray();
+    }
+
+    private void QuickSortShop(int[] array, int inicio, int fin)
+    {
+        if (inicio >= fin)
+            return;
+        int pivote = Partition(array, inicio, fin);
+        QuickSortShop(array, inicio, pivote - 1);
+        QuickSortShop(array, pivote + 1, fin);
+    }
+
+    private int Partition(int[] array, int inicio, int fin)
+    {
+        int pivote = shop[array[fin]].cost;
+        int i = inicio - 1;
+
+        for (int j = inicio; j < fin; j++)
+        {
+            if (shop[array[j]].cost <= pivote)
+            {
+                i++;
+                (array[i], array[j]) = (array[j], array[i]);
+            }
+        }
+        (array[i + 1], array[fin]) = (array[fin], array[i + 1]);
+        return i + 1;
+    }
+
+    //Version Inventory
+    private void QuickSortInventory(int[] array, int inicio, int fin)
+    {
+        if (inicio >= fin)
+            return;
+        int pivote = PartitionInventory(array, inicio, fin);
+        QuickSortInventory(array, inicio, pivote - 1);
+        QuickSortInventory(array, pivote + 1, fin);
+    }
+
+
+    private int PartitionInventory(int[] array, int inicio, int fin)
+    {
+        int pivote = inventory[array[fin]].cost;
+        int i = inicio - 1;
+
+        for (int j = inicio; j < fin; j++)
+        {
+            if (inventory[array[j]].cost <= pivote)
+            {
+                i++;
+                (array[i], array[j]) = (array[j], array[i]);
+            }
+        }
+        (array[i + 1], array[fin]) = (array[fin], array[i + 1]);
+        return i + 1;
+    }
+
+    public void ObtainItem(int id)
+    {
+        if (shop.TryGetValue(id, out ItemData item))
+        {
+            shop.Remove(id);
+            shopTree.Remove(item.id);
+            inventory.Add(id, item);
+
+            Debug.Log("Obtuviste: " + item.itemName);
+            effectManager.ApplyEffect(item);
+            //CheckRoll();
+            RefreshShop();
+            RefreshInventory();
+        }
+    }
+    private void RefreshShop()
+    {
+        for (int i = 0; i < shopContent.childCount; i++)
+        {
+            Destroy(shopContent.GetChild(i).gameObject);
+        }
 
         int[] shopIDs = shop.Keys();
-        string[] shopItems = shop.Values();
 
-        for (int i = 0; i < shop.Count; i++)
+        QuickSortShop(shopIDs, 0, shopIDs.Length - 1);
+
+        foreach (int id in shopIDs)
         {
-            Debug.Log("ID: " + shopIDs[i] + " | Item: " + shopItems[i]);
-            shopText.text += "ID: " + shopIDs[i] + " | " + shopItems[i] + "\n";
-
-            Vector3 ubicated = new Vector3(canvasTransform1.position.x, canvasTransform1.position.y - adder1, canvasTransform1.position.z);
-
-            GameObject buttoner = Instantiate(buttonBuy, canvasTransform1);
-            
-            Text btnText = buttoner.GetComponentInChildren<Text>();
-            
-            BuyConfirm btnBuy = buttoner.GetComponentInChildren<BuyConfirm>();
-            
-            buttoner.GetComponent<Button>().onClick.AddListener(btnBuy.Buying_Process);
-            
-            btnBuy = new BuyConfirm(shopIDs[i], shopItems[i], this);
-
-            adder1 += 80;
-
-            //btnText.text = shopItems[i];
+            shopTree.Insert(id);
         }
 
-        Debug.Log("=== INVENTARIO ===");
-        inventoryText.text = "=== INVENTARIO ===\n";
+        if (!colocator)
+        {
+            shopIDs = PostSelect();
+        }
+        //else
+        //{
+        //    shopIDs = PreSelect();
+        //}
+
+        foreach (int id in shopIDs)
+        {
+            ItemData item = shop[id];
+
+            Debug.Log("ID: " + id +
+                      " | Item: " + item.itemName +
+                      " | Costo: " + item.cost);
+
+            GameObject newItem = Instantiate(shopItemPrefab, shopContent);
+            TMP_Text[] texts = newItem.GetComponentsInChildren<TMP_Text>();
+            texts[0].text = item.itemName;
+            texts[1].text = item.cost + " $";
+            Button button = newItem.GetComponent<Button>();
+            button.onClick.AddListener(() => ObtainItem(id));
+        }
+    }
+
+
+    public void RecolocateShopBoton()
+    {
+        if (!colocator)
+        {
+            colocator = true;
+        }
+        else
+        {
+            colocator = false;
+        }
+        RefreshShop();
+    }
+    private void RefreshInventory()
+    {
+        for (int i = 0; i < inventoryContent.childCount; i++)
+        {
+            Destroy(inventoryContent.GetChild(i).gameObject);
+        }
 
         int[] inventoryIDs = inventory.Keys();
-        string[] inventoryItems = inventory.Values();
+        QuickSortInventory(inventoryIDs, 0, inventoryIDs.Length - 1);
 
-        for (int i = 0; i < inventory.Count; i++)
+        foreach (int id in inventoryIDs)
         {
-            Debug.Log("ID: " + inventoryIDs[i] + " | Item: " + inventoryItems[i]);
-            inventoryText.text += "ID: " + inventoryIDs[i] + " | " + inventoryItems[i] + "\n";
+            ItemData item = inventory[id];
 
-            Vector3 ubicated = new Vector3(canvasTransform2.position.x, canvasTransform2.position.y - adder2, canvasTransform2.position.z);
-
-            GameObject buttoner = Instantiate(buttonUse,canvasTransform2);
-
-            Text btnText = buttoner.GetComponentInChildren<Text>();
-            
-            EffectBuy btnBuy = buttoner.GetComponentInChildren<EffectBuy>();
-            
-            buttoner.GetComponent<Button>().onClick.AddListener(btnBuy.Effect);
-            
-            btnBuy = new EffectBuy(inventoryIDs[i],inventoryItems[i],this);
-
-            adder2 += 80;
-            
-            //btnText.text = inventoryItems[i];
-        }
-
-        Debug.Log("=== BUSCAR ITEM ===");
-
-        int itemID = 102;
-
-        if (shop.TryGetValue(itemID, out string item))
-        {
-            Debug.Log("El ID " + itemID + " corresponde a: " + item);
-        }
-    }
-
-    public void AddToInventory(int addInt, string addString) 
-    {
-        inventory.Add(addInt, addString);
-        RepurpuseInventory();
-    }
-
-    public void RemoveToInventory(int addInt)
-    {
-        inventory.Remove(addInt);
-        RepurpuseInventory();
-    }
-    public void RepurpuseInventory() 
-    {
-        adder2 = 0;
-        int[] inventoryIDs = inventory.Keys();
-        string[] inventoryItems = inventory.Values();
-
-        for (int i = 0; i < inventory.Count; i++)
-        {
-            Debug.Log("ID: " + inventoryIDs[i] + " | Item: " + inventoryItems[i]);
-            inventoryText.ClearMesh();
-            inventoryText.text += "ID: " + inventoryIDs[i] + " | " + inventoryItems[i] + "\n";
-
-            Vector3 ubicated = new Vector3(canvasTransform2.position.x, canvasTransform2.position.y - adder2, canvasTransform2.position.z);
-
-            GameObject buttoner = Instantiate(buttonUse,canvasTransform2);
-
-            Text btnText = buttoner.GetComponentInChildren<Text>();
-
-            EffectBuy btnBuy = buttoner.GetComponentInChildren<EffectBuy>();
-
-            buttoner.GetComponent<Button>().onClick.AddListener(btnBuy.Effect);
-
-            btnBuy = new EffectBuy(inventoryIDs[i], inventoryItems[i], this);
-
-            adder2 += 80;
-
-            //btnText.text = inventoryItems[i];
+            GameObject newItem = Instantiate(inventoryItemPrefab, inventoryContent);
+            TMP_Text[] texts = newItem.GetComponentsInChildren<TMP_Text>();
+            texts[0].text = item.itemName;
+            texts[1].text = item.cost + " $";
+            Button button = newItem.GetComponent<Button>();
+            button.interactable = false;
         }
     }
 }
