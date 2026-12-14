@@ -6,5 +6,11 @@ namespace ED262C
         public LinkedPriorityNode<T> next;
         public T value;
         public int priority;
+
+        public LinkedPriorityNode(T value, int priority)
+        {
+            this.value = value;
+            this.priority = priority;
+        }
     }
 }
