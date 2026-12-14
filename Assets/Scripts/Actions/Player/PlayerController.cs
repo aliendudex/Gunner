@@ -18,14 +18,24 @@ public class PlayerController : MonoBehaviour
     public int Health => health;
     public int MaxHealth => health;
 
+    [SerializeField] private int speed = 0;
+    public int Speed => speed;
+
     private SpriteRenderer render;
+    public SpriteRenderer Render => render;
 
     [SerializeField] private GameObject attacked;
 
+    [SerializeField] private Sprite[] sprites = new Sprite[4];
+    public Sprite[] Sprites => sprites;
+
+    private PlayerHealth himself;
+    public PlayerHealth Contact => himself;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        himself = GetComponent<PlayerHealth>();
         stateMachine = new StateMachine(this);
         hurted = false;
         attack = false;
@@ -44,7 +54,7 @@ public class PlayerController : MonoBehaviour
             defeatPanel.SetActive(true);
             return;
         }
-        if (!hurted && !attack) stateMachine.UpdateMachine();
+        if (!attack) stateMachine.UpdateMachine();
     }
 
     public void LessHealth()
@@ -59,10 +69,25 @@ public class PlayerController : MonoBehaviour
         {
             perish = false;
         }
+        //perish = true;
     }
     public void IncreaseHealth(int amount)
     {
         health += amount;
+    }
+
+    public void IncreaseSpeed(int amount)
+    {
+        speed += amount;
+    }
+
+    public void Hurted()
+    {
+        hurted = true;
+    }
+    public void UnHurted()
+    {
+        hurted = false;
     }
 
     public void Restarted()
@@ -81,6 +106,20 @@ public class PlayerController : MonoBehaviour
     {
         victoryPanel.SetActive(true);
     }
+    //public void Attack()
+    //{
+    //    Vector3 mousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+
+    //    Vector2 direction = (mousePosition - spawnAttack.transform.position).normalized;
+
+    //    GameObject bullet = Instantiate(
+    //        attacked,
+    //        spawnAttack.transform.position,
+    //        Quaternion.identity
+    //    );
+
+    //    bullet.GetComponent<Bullet>().SetDirection(direction);
+    //}
 
     public void LeftOrRight(bool flipdecide) 
     {
@@ -90,21 +129,5 @@ public class PlayerController : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (collision.gameObject.CompareTag("EvilHit")) LessHealth();
-    }
-    public void Defeat()
-    {
-        perish = true;
-    }
-
-    public void RestartGame()
-    {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-    }
-
-    public void ReturnToMenu()
-    {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene("Menu");
     }
 }

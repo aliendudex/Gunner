@@ -13,6 +13,7 @@ public class EnemyAI : MonoBehaviour
     [SerializeField] private Animator animator;
     [SerializeField] private GameObject attack;
     [SerializeField] private SpriteRenderer renderer;
+    [SerializeField] private Sprite[] sprites = new Sprite[4];
 
     private bool[] animBools = new bool[5];
     public bool actionBool = true;
@@ -35,6 +36,7 @@ public class EnemyAI : MonoBehaviour
     private ISimpleList<GraphNode<Vector2Int>> currentPath;
     private int pathIndex;
     private float nextPathTime;
+    private EnemyHealth himself;
 
     private void Awake()
     {
@@ -45,6 +47,7 @@ public class EnemyAI : MonoBehaviour
     private void Start()
     {
         actionBool = true;
+        himself = GetComponent<EnemyHealth>();
         player = GameObject.FindGameObjectWithTag("Player");
         if (player != null)
         {
@@ -71,11 +74,12 @@ public class EnemyAI : MonoBehaviour
 
         EvaluateContexts();
 
-        if (!priorityQueue.IsEmpty && actionBool && !hurted)
+        if (!priorityQueue.IsEmpty && actionBool)
         {
             EnemyContext context = priorityQueue.Dequeue();
             ExecuteContext(context);
         }
+        ExecuteAnimation();
     }
 
     private void EvaluateContexts()
@@ -95,7 +99,7 @@ public class EnemyAI : MonoBehaviour
         if (hurted == true)
             priorityQueue.Enqueue(EnemyContext.Hurt, 1);
 
-        if (health <= 0)
+        if (himself.PublicHealth <= 0)
             priorityQueue.Enqueue(EnemyContext.Die, 0);
     }
 
@@ -105,15 +109,17 @@ public class EnemyAI : MonoBehaviour
         {
             case EnemyContext.Die:
                 Activator(false, false, false, true, false);
+                Stopping();
                 break;
 
             case EnemyContext.Hurt:
                 Activator(false, false, false, false, true);
+                Stopping();
                 break;
 
             case EnemyContext.Attack:
                 Activator(false, false, true, false, false);
-                Attack();
+                Stopping();
                 break;
 
             case EnemyContext.Chase:
@@ -166,9 +172,20 @@ public class EnemyAI : MonoBehaviour
         if (Time.time < nextAttackTime)
             return;
 
-        playerHealth.TakeDamage(attackDamage);
+        //playerHealth.TakeDamage(attackDamage);
+
+        float angle = Mathf.Atan2(player.transform.position.y, player.transform.position.x) * Mathf.Rad2Deg - 90f;
+        Quaternion rotation = Quaternion.AngleAxis(angle, Vector3.forward);
+        Quaternion final = Quaternion.Slerp(transform.rotation, rotation, 100 * Time.deltaTime);
+        Vector2 Direction = (player.transform.position - transform.position).normalized;
+
+        GameObject bullet = Instantiate(attack, transform.position, Quaternion.identity);
+
+        bullet.GetComponent<HittingPlayer>().SetDirection(Direction);
 
         nextAttackTime = Time.time + attackCooldown;
+
+        actionBool = true;
 
         Debug.Log("Enemy attacked the player!");
     }
@@ -185,6 +202,13 @@ public class EnemyAI : MonoBehaviour
         animator.SetBool("Hurt", animBools[4]);
     }
 
+    private void ExecuteAnimation() 
+    {
+        if (renderer.sprite == sprites[0]) Attack();
+        if (renderer.sprite == sprites[1] || renderer.sprite == sprites[2]) Stopping();
+        if (renderer.sprite == sprites[3]) Death();
+    }
+
     private void Activator(bool yeah1, bool yeah2, bool yeah3, bool yeah4, bool yeah5)
     {
         animBools[0] = yeah1;
@@ -192,6 +216,7 @@ public class EnemyAI : MonoBehaviour
         animBools[2] = yeah3;
         animBools[3] = yeah4;
         animBools[4] = yeah5;
+
     }
 
     private void CalculatePath()
@@ -259,9 +284,26 @@ public class EnemyAI : MonoBehaviour
         actionBool = true;
         hurted = false;
     }
+    public void Dying()
+    {
+        actionBool = false;
+        hurted = true;
+    }
     public void Stopping()
     {
         actionBool = false;
+    }
+
+    public void Hurted()
+    {
+        hurted = true;
+        Animations();
+    }
+
+    public void Bye_Bye() 
+    {
+        Activator(false, false, false, true, false);
+        Stopping();
     }
 
     private void OnTriggerEnter2D(Collider2D collision)

@@ -13,6 +13,7 @@ public class Actioner : MonoBehaviour
     }
     public void Bye_Bye()
     {
-        Application.Quit();
+        //Application.Quit();
+        UnityEditor.EditorApplication.isPlaying = false;
     }
 }

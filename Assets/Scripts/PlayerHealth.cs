@@ -3,6 +3,7 @@ using UnityEngine;
 public class PlayerHealth : MonoBehaviour
 {
     [SerializeField] private int maxHealth = 10;
+    private PlayerController himself;
 
     private int currentHealth;
 
@@ -13,7 +14,10 @@ public class PlayerHealth : MonoBehaviour
     {
         currentHealth = maxHealth;
     }
-
+    private void Start()
+    {
+        himself = GetComponent<PlayerController>();
+    }
     public void TakeDamage(int damage)
     {
         if (currentHealth <= 0 || damage <= 0)
@@ -22,21 +26,18 @@ public class PlayerHealth : MonoBehaviour
         currentHealth -= damage;
         currentHealth = Mathf.Max(currentHealth, 0);
 
+        himself.Hurted();
+
         Debug.Log("Player health: " + currentHealth + "/" + maxHealth);
 
         if (currentHealth <= 0)
         {
-            Die();
+            himself.LessHealth();
         }
     }
 
     private void Die()
     {
         Debug.Log("PLAYER DEFEATED!");
-
-        PlayerController controller = GetComponent<PlayerController>();
-
-        if (controller != null)
-            controller.Defeat();
     }
 }

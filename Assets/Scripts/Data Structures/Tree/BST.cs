@@ -178,6 +178,25 @@ namespace ED262C
             PreOrderDFS(current.Left);
             PreOrderDFS(current.Right);
         }
+        public ISimpleList<T> PreOrderList()
+        {
+            ISimpleList<T> result = new SimpleArrayList<T>(Count);
+            PreOrderListRecursive(root, result);
+            return result;
+        }
+
+        void PreOrderListRecursive(TreeNode<T> current, ISimpleList<T> result)
+        {
+            if (current == null)
+            {
+                return;
+            }
+
+            result.Add(current.Value);
+            PreOrderListRecursive(current.Left, result);
+            PreOrderListRecursive(current.Right, result);
+        }
+
         public void InOrder()
         {
             InOrderDFS(root);
@@ -220,6 +239,7 @@ namespace ED262C
         {
             PostOrderDFS(root);
         }
+
         void PostOrderDFS(TreeNode<T> current)
         {
             if (current == null)
@@ -229,6 +249,24 @@ namespace ED262C
             PostOrderDFS(current.Left);
             PostOrderDFS(current.Right);
             Debug.Log(current.Value.ToString());
+        }
+        public ISimpleList<T> PostOrderList()
+        {
+            ISimpleList<T> result = new SimpleArrayList<T>(Count);
+            PostOrderListRecursive(root, result);
+            return result;
+        }
+
+        void PostOrderListRecursive(TreeNode<T> current, ISimpleList<T> result)
+        {
+            if (current == null)
+            {
+                return;
+            }
+
+            PostOrderListRecursive(current.Left, result);
+            PostOrderListRecursive(current.Right, result);
+            result.Add(current.Value);
         }
         // BFS
         public ISimpleList<T> LevelOrder()

@@ -86,7 +86,7 @@ namespace ED262C
             graph = new ListGraph<GraphNode<Vector2Int>>();
             nodes = new GraphNode<Vector2Int>[columns, rows];
 
-            //crear los nodos de la grid
+            // First, create all grid nodes.
             for (int x = 0; x < columns; x++)
             {
                 for (int y = 0; y < rows; y++)
@@ -98,25 +98,25 @@ namespace ED262C
                 }
             }
 
-            //solo conectar celdas donde se puede caminar
+            // Next, connect only walkable cells.
             for (int x = 0; x < columns; x++)
             {
                 for (int y = 0; y < rows; y++)
                 {
-                    //saltear el borde exterior
+                    // Skip the outer border.
                     if (!IsWalkable(x, y))
                         continue;
 
                     GraphNode<Vector2Int> current = nodes[x, y];
 
-                    //Si la celda es caminable, conectar a la derecha
+                    // Connect to the right, if that cell is walkable.
                     if (x + 1 < columns && IsWalkable(x + 1, y))
                     {
                         graph.AddEdge(current, nodes[x + 1, y], 1);
                         graph.AddEdge(nodes[x + 1, y], current, 1);
                     }
 
-                    //Si la celda es caminable, conectar arriba
+                    // Connect above, if that cell is walkable.
                     if (y + 1 < rows && IsWalkable(x, y + 1))
                     {
                         graph.AddEdge(current, nodes[x, y + 1], 1);

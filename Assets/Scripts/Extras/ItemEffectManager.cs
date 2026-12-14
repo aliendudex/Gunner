@@ -3,9 +3,14 @@ using UnityEngine;
 public class ItemEffectManager : MonoBehaviour
 {
     [SerializeField] private PlayerController playerController;
+    [SerializeField] private Bullet bullet;
     public int damage = 1;
     public float speed = 5;
 
+    private void Start()
+    {
+        bullet.SetDamage(damage);
+    }
     public void ApplyEffect(ItemData item)
     {
         switch (item.effect)
@@ -16,10 +21,12 @@ public class ItemEffectManager : MonoBehaviour
 
             case ItemEffect.IncreaseDamage:
                 damage += (int)item.effectValue;
+                bullet.SetDamage(damage);
                 break;
 
             case ItemEffect.IncreaseSpeed:
-                speed += item.effectValue;
+                //speed += item.effectValue;
+                playerController.IncreaseSpeed((int)item.effectValue);
                 break;
         }
 
