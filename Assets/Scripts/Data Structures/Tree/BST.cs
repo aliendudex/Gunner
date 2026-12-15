@@ -232,6 +232,25 @@ namespace ED262C
             InOrderListRecursive(current.Right, result);
         }
 
+        public ISimpleList<T> InOrderReverseList()
+        {
+            ISimpleList<T> result = new SimpleArrayList<T>(Count);
+            InOrderReverseListRecursive(root, result);
+            return result;
+        }
+
+        void InOrderReverseListRecursive(TreeNode<T> current, ISimpleList<T> result)
+        {
+            if (current == null)
+            {
+                return;
+            }
+
+            InOrderReverseListRecursive(current.Right, result);
+            result.Add(current.Value);
+            InOrderReverseListRecursive(current.Left, result);
+        }
+
         // new
 
 

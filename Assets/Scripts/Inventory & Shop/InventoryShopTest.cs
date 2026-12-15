@@ -1,12 +1,19 @@
-using UnityEngine;
-using TMPro;
 using ED262C;
 using System.Collections.Concurrent;
-using UnityEngine.UI;
 using System.Linq;
+using TMPro;
+using UnityEngine;
+using UnityEngine.Timeline;
+using UnityEngine.UI;
 
 public class InventoryShopTest : MonoBehaviour
 {
+    public struct Sentry 
+    {
+        public int id;
+        public int costo;
+    }
+
     [SerializeField] private ItemData[] shopItems;
     [SerializeField] private GameObject shopItemPrefab;
     [SerializeField] private Transform shopContent;
@@ -14,7 +21,7 @@ public class InventoryShopTest : MonoBehaviour
     [SerializeField] private Transform inventoryContent;
     [SerializeField] private ItemEffectManager effectManager;
 
-    private AVL<int> shopTree = new AVL<int>();
+    //private AVL<int> shopTree = new AVL<int>();
     private bool colocator = true;
 
     private SimpleArrayDictionary<int, ItemData> inventory;
@@ -64,30 +71,50 @@ public class InventoryShopTest : MonoBehaviour
     //    }
     //}
 
-    private int[] PreSelect()
+    private int[] PreSelect(SimpleArrayDictionary<int, ItemData> master, AVL<int> shopTree)
     {
-        //SimpleArrayList<int> shopAnalize = new SimpleArrayList<int>();
+        ISimpleList<int> shopOrder = shopTree.InOrderList();
 
-        //shopAnalize.AddRange(array);
+        int[] arrayed = new int[shopOrder.Count];
 
-        ISimpleList<int> shopOrder = shopTree.PreOrderList();
+        for (int i = 0; i < shopOrder.Count; i++)
+        {
+            int check = shopOrder[i];
+            for (int j = 0; j < shopOrder.Count; j++)
+            {
+                master.TryGetValue(j, out ItemData item);
+                if (item.cost == check)
+                {
+                    arrayed[i] = item.id;
+                    Debug.Log("Check: " + check);
+                }
+            }
+        }
 
-        QuickSortShop(shopOrder.ToArray(), 0, shopOrder.ToArray().Length);
-
-        return shopOrder.ToArray();
+        return arrayed.ToArray();
     }
 
-    private int[] PostSelect()
+    private int[] PostSelect(ItemData[] master, AVL<int> shopTree)
     {
-        //SimpleArrayList<int> shopAnalize = new SimpleArrayList<int>();
+        ISimpleList<int> shopOrder = shopTree.InOrderReverseList();
 
-        //shopAnalize.AddRange(array);
+        int[] arrayed = new int[shopOrder.Count];
 
-        ISimpleList<int> shopOrder = shopTree.PostOrderList();
+        for (int i = 0; i < shopOrder.Count; i++) 
+        {
+            int check = shopOrder[i];
+            for (int j = 0; j < shopOrder.Count; j++) 
+            {
+                //master.TryGetValue(j, out ItemData item);
+                if (master[j].cost == check) 
+                {
+                    arrayed[i] = master[j].id;
+                    Debug.Log("Check: " + check);
+                }
+            }
+        }
 
-        int[] array = shopOrder.ToArray();
-
-        return shopOrder.ToArray();
+        return arrayed.ToArray();
     }
 
     private void QuickSortShop(int[] array, int inicio, int fin)
@@ -149,7 +176,7 @@ public class InventoryShopTest : MonoBehaviour
         if (shop.TryGetValue(id, out ItemData item))
         {
             shop.Remove(id);
-            shopTree.Remove(item.id);
+
             inventory.Add(id, item);
 
             Debug.Log("Obtuviste: " + item.itemName);
@@ -165,26 +192,29 @@ public class InventoryShopTest : MonoBehaviour
         {
             Destroy(shopContent.GetChild(i).gameObject);
         }
-
+        AVL<int> shopTree = new AVL<int>();
         int[] shopIDs = shop.Keys();
 
-        QuickSortShop(shopIDs, 0, shopIDs.Length - 1);
+        ItemData[] valueIDs = shop.Values();
 
-        foreach (int id in shopIDs)
+        int[] shopIDS = shop.Keys();    
+
+        for(int i = 0; i < shopIDs.Length; i++)
         {
-            shopTree.Insert(id);
+            shopTree.Insert(valueIDs[i].cost);
         }
 
         if (!colocator)
         {
-            shopIDs = PostSelect();
+            QuickSortShop(shopIDS, 0, shopIDS.Length - 1);
+            shopIDS = PostSelect(valueIDs, shopTree);
+        } else 
+        {
+            //shopIDS = PreSelect(shop, shopTree);
+            QuickSortShop(shopIDS, 0, shopIDS.Length - 1);
         }
-        //else
-        //{
-        //    shopIDs = PreSelect();
-        //}
 
-        foreach (int id in shopIDs)
+        foreach (int id in shopIDS)
         {
             ItemData item = shop[id];
 
@@ -199,6 +229,46 @@ public class InventoryShopTest : MonoBehaviour
             Button button = newItem.GetComponent<Button>();
             button.onClick.AddListener(() => ObtainItem(id));
         }
+        //else
+        //{
+        //    shopIDs = PreSelect();
+        //}
+        //if (!colocator)
+        //{
+        //    foreach (int id in shopIDS)
+        //    {
+        //        ItemData item = shop[id];
+        //
+        //        Debug.Log("ID: " + id +
+        //                  " | Item: " + item.itemName +
+        //                  " | Costo: " + item.cost);
+        //
+        //        GameObject newItem = Instantiate(shopItemPrefab, shopContent);
+        //        TMP_Text[] texts = newItem.GetComponentsInChildren<TMP_Text>();
+        //        texts[0].text = item.itemName;
+        //        texts[1].text = item.cost + " $";
+        //        Button button = newItem.GetComponent<Button>();
+        //        button.onClick.AddListener(() => ObtainItem(id));
+        //    }
+        //}
+        //else
+        //{
+        //    foreach (int id in shopIDs)
+        //    {
+        //        ItemData item = shop[id];
+        //
+        //        Debug.Log("ID: " + id +
+        //                  " | Item: " + item.itemName +
+        //                  " | Costo: " + item.cost);
+        //
+        //        GameObject newItem = Instantiate(shopItemPrefab, shopContent);
+        //        TMP_Text[] texts = newItem.GetComponentsInChildren<TMP_Text>();
+        //        texts[0].text = item.itemName;
+        //        texts[1].text = item.cost + " $";
+        //        Button button = newItem.GetComponent<Button>();
+        //        button.onClick.AddListener(() => ObtainItem(id));
+        //    }
+        //}
     }
 
 

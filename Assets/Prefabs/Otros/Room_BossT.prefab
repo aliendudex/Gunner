@@ -1535,7 +1535,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 036da11392b23f5409cbc25ba6b8ed6a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossSpawner
-  bossPrefab: {fileID: 5560610120024968508, guid: 83638e670080b704e91c18134d9191a4, type: 3}
+  bossPrefab: {fileID: 5560610120024968508, guid: db26010c4a239aa4180f4e3954e51fd8, type: 3}
   spawnPoint: {fileID: 6560927862153494094}
   enemyContainer: {fileID: 9129443773917052206}
 --- !u!1 &4065400352863782951

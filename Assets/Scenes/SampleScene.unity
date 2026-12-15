@@ -150,19 +150,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryShopTest
   shopItems:
-  - id: 1
+  - id: 0
     itemName: Master Sword
     prefab: {fileID: 4483635436079123935, guid: 76eebd17c8a544243ac46ef7a1396722, type: 3}
     cost: 100
     effect: 2
     effectValue: 5
-  - id: 2
+  - id: 1
     itemName: Bon o Bomb
     prefab: {fileID: 1648388412928168313, guid: 053ce83454994964993d20983b78d325, type: 3}
     cost: 10
     effect: 3
     effectValue: 20
-  - id: 3
+  - id: 2
     itemName: Bastion Shield
     prefab: {fileID: 1762137886935112814, guid: b07062a19c3893440bd235272039b897, type: 3}
     cost: 85

@@ -2675,9 +2675,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dae209de0b2aee84eaa26d672bb6fa47, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyFactory
-  goblinPrefab: {fileID: 864452903963896580, guid: 59311bce64ee480468284be11d996a71, type: 3}
-  archerPrefab: {fileID: 8574606906256617098, guid: e5397aa8146375b4b8db71aaf3ed6b87, type: 3}
-  knightPrefab: {fileID: 7769589496535466068, guid: f61483e3d7811e74cb979dddc041cb57, type: 3}
+  goblinPrefab: {fileID: 864452903963896580, guid: 5b6b23370f268344e9d377595853351a, type: 3}
+  archerPrefab: {fileID: 8574606906256617098, guid: baec92d322b0b1d41b2e5732a3864a9f, type: 3}
+  knightPrefab: {fileID: 7769589496535466068, guid: 202159fb64c2cfa49853610037da42c1, type: 3}
 --- !u!1 &6295485890870095591
 GameObject:
   m_ObjectHideFlags: 0
